@@ -6,14 +6,19 @@
 <title>Kadamax TV</title>
 <style>
 body{margin:0;background:#0b0d17;color:#fff;font-family:sans-serif;text-align:center}
-img{width:110px}
-video{width:100%;max-width:800px;aspect-ratio:16/9;background:#000}
+#screen{position:relative;max-width:800px;margin:auto;background:#000}
+video{display:block;width:100%;aspect-ratio:16/9}
+#screen:fullscreen video{height:100%}
+#mark{position:absolute;top:8px;right:8px;width:14%;opacity:.6;pointer-events:none}
 button{display:block;width:90%;max-width:780px;margin:8px auto;padding:14px;border:0;border-radius:8px;background:#e50914;color:#fff;font-size:16px}
 </style>
 </head>
 <body>
-<img src="logo.png" alt="Kadamax TV">
-<video id="v" controls playsinline></video>
+<div id="screen">
+<video id="v" controls playsinline controlslist="nofullscreen"></video>
+<img id="mark" src="logo.png" alt="Kadamax TV">
+</div>
+<button onclick="document.getElementById('screen').requestFullscreen()">Full screen</button>
 <div id="list"></div>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
 <script>
