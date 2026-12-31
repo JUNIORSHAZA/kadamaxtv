@@ -5,49 +5,46 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kadamax TV</title>
 <style>
-body{margin:0;background:#0b0d17;color:#fff;font-family:sans-serif;text-align:center}
-#screen{position:relative;max-width:800px;margin:auto;background:#000}
-video{display:block;width:100%;aspect-ratio:16/9}
-#screen:fullscreen video{height:100%}
-#mark{position:absolute;top:8px;right:8px;width:14%;opacity:.6;pointer-events:none}
-button{display:block;width:90%;max-width:780px;margin:8px auto;padding:14px;border:0;border-radius:8px;background:#e50914;color:#fff;font-size:16px}
+html,body{margin:0;height:100%;background:#000}
+video{display:block;width:100%;height:100%;object-fit:contain}
 </style>
 </head>
 <body>
-<div id="screen">
-<video id="v" controls playsinline controlslist="nofullscreen"></video>
-<img id="mark" src="logo.png" alt="Kadamax TV">
-</div>
-<button onclick="document.getElementById('screen').requestFullscreen()">Full screen</button>
-<div id="list"></div>
+<video id="v" autoplay muted playsinline></video>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
 <script>
 const v = document.getElementById('v');
-let hls;
+let hls, list = [], i = 0;
+
 function play(url) {
   if (hls) { hls.destroy(); hls = null; }
   if (url.includes('.m3u8') && window.Hls && Hls.isSupported()) {
     hls = new Hls();
     hls.loadSource(url);
     hls.attachMedia(v);
+    hls.on(Hls.Events.ERROR, (e, data) => { if (data.fatal) next(); });
   } else {
     v.src = url;
   }
   v.play().catch(() => {});
 }
+
+function next() {
+  if (!list.length) return;
+  i = (i + 1) % list.length;
+  play(list[i]);
+}
+
+v.onended = next;
+v.onerror = () => setTimeout(next, 2000);
+// Tap the video to turn sound on or off
+v.onclick = () => { v.muted = !v.muted; v.play().catch(() => {}); };
+
 fetch('playlist.m3u', {cache: 'no-store'})
   .then(r => r.text())
   .then(text => {
-    let name = 'Channel';
-    text.split('\n').map(s => s.trim()).forEach(line => {
-      if (line.startsWith('#EXTINF')) name = line.split(',').pop();
-      else if (line && !line.startsWith('#')) {
-        const b = document.createElement('button');
-        b.textContent = name;
-        b.onclick = () => play(line);
-        document.getElementById('list').appendChild(b);
-      }
-    });
+    list = text.split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#'));
+    if (list.length) play(list[0]);
   });
 </script>
 </body>
